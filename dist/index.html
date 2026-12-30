@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#607e8b">
+  <meta name="description" content="救『舊』我的書，結合智慧書櫃的二手書交易平台。依系統手冊復刻的互動展示。">
+  <title>救「舊」我的書 · SaveMyBook</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+  <script src="device.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip">跳至主要內容</a>
+  <aside class="sidebar">
+    <a href="#home" class="brand"><img src="assets/logo.svg" alt=""><span>救「舊」我的書<small>SAVE MY BOOK</small></span></a>
+    <div class="workspace-label">讓知識，繼續流動</div>
+    <nav aria-label="主要導覽" id="nav"></nav>
+    <div class="sidebar-bottom"><div class="side-note"><span class="mini-leaf">♧</span><strong>每一本舊書，都有新旅程。</strong><p>把讀過的故事，交給下一位書友。</p></div><button class="profile-mini" data-action="navigate" data-page="member"><span class="avatar">書</span><span id="sidebar-name">小書友<small>新手書友</small></span><span class="chevron">›</span></button></div>
+  </aside>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="mobile-brand" href="#home"><img src="assets/logo.svg" alt="">救「舊」我的書</a>
+      <div class="breadcrumb" id="breadcrumb">探索好書 <span>/</span> 書籍市集</div>
+      <div class="top-actions"><span class="demo-badge">互動展示版</span><button class="icon-button" data-action="navigate" data-page="notifications" aria-label="通知中心" id="notify-button"></button><button class="icon-button cart-button" data-action="cart" aria-label="開啟購物車" id="cart-button"></button><button class="primary compact top-sell" data-action="sell"><span>＋</span> 上架書籍</button></div>
+    </header>
+    <main id="main" tabindex="-1"></main>
+    <footer>救「舊」我的書 <span>·</span> 讓好書遇見下一個你 <button data-action="about">關於展示版</button></footer>
+  </div>
+  <nav id="mobile-nav" class="mobile-nav" aria-label="手機導覽"></nav>
+  <dialog id="modal" aria-labelledby="modal-title"><div id="modal-content"></div></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

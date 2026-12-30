@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>智慧書櫃接線表</title>
+<meta name="claude:search" content="ESP32-S3 智慧書櫃原型的接線對照卡，像一張印在綠色電路板上的接線圖。上方是 ESP32 與 OLED、SG90 舵機、光敏模組、蜂鳴器、降壓板的連線圖，下方是逐腳位的接線表與注意事項。可在手機或電腦上查閱，類似 Arduino 接線圖或 pinout 速查卡。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 實驗桌上的速查卡，清楚、可信、一眼找到腳位
+   IDEA: 印在綠色防焊漆電路板上的絲印接線圖
+   PICTURE: ESP32 板子居中，五個模組用真實線色連到腳位
+   COLOUR and TYPE: PCB 深綠底、白色絲印、銅金色腳位；Archivo 標題 + Noto Sans TC
+   LAYOUT: 第一屏是電路板接線圖，下方白底接線表與注意事項 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1412);--ink:light-dark(#17211d,#e7eee9);--mute:light-dark(#5a6b63,#9fb1a8);--line:light-dark(#dfe7e2,#26312c);--pcb:#0b4a38;--pcb2:#0e5a44;--silk:#f3f7f4;--cu:#d6a74a;--warn:#c2410c;--warnbg:light-dark(#fff4ec,#2a1a10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:radial-gradient(120% 90% at 20% 0%,var(--pcb2),var(--pcb));color:var(--silk)}
+h1{font:800 clamp(30px,5vw,48px)/1.05 "Archivo","Noto Sans TC",sans-serif;font-stretch:112%;margin:0 0 10px;text-wrap:balance}
+.sub{margin:0 0 22px;color:#cfe3da;max-width:62ch}
+.board{background:rgba(0,0,0,.16);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px}
+.scroll{overflow-x:auto}
+.board svg{display:block;width:100%;min-width:640px;height:auto}
+.hint{font-size:13px;color:#b9d3c7;margin:10px 4px 0}
+h2{font:700 24px/1.2 "Noto Sans TC",sans-serif;margin:0 0 14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.pin{font-weight:700;white-space:nowrap}
+.part{font-weight:700}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;background:var(--warnbg);color:var(--warn);white-space:nowrap}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:28px}
+.note{border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.note.w{border-color:color-mix(in srgb,var(--warn) 45%,transparent);background:var(--warnbg)}
+.note h3{margin:0 0 6px;font-size:16px}
+.note p{margin:0;color:var(--mute);font-size:15px}
+footer{font-size:13px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.wire{stroke-dasharray:6 0;animation:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band hero">
+  <div class="wrap">
+    <h1>智慧書櫃接線表</h1>
+    <p class="sub">救「舊」我的書 · 簡易版原型：YD-ESP32-S3、OLED、SG90 舵機鎖扣、光敏模組、蜂鳴器。線色照實際杜邦線。</p>
+    <div class="board"><div class="scroll"><svg id="map" viewBox="0 0 760 450" role="img" aria-label="ESP32-S3 與各模組接線圖"></svg></div></div>
+    <p class="hint">手機上可左右滑動看完整接線圖。</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>逐腳位接線</h2>
+    <table class="stack">
+      <thead><tr><th>元件</th><th>元件腳位</th><th>接到</th><th>備註</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+
+    <div class="notes">
+      <div class="note w"><h3>不能接 GPIO35、36、37</h3><p>這塊板子的 PSRAM 記憶體占用這三根腳，接了會讓板子不穩定或無法開機。</p></div>
+      <div class="note w"><h3>所有 GND 要相通</h3><p>OLED、舵機、降壓板 OUT− 都要接回 ESP32 的 GND。沒共地時 OLED 會黑屏，舵機會亂動。</p></div>
+      <div class="note w"><h3>舵機不能接 3V3</h3><p>SG90 要約 4.8 V，由降壓板 OUT+ 供電。兩顆 3 號電池只有約 3 V，降壓板無法升壓，請確認 IN+ 的電源來源。</p></div>
+      <div class="note"><h3>韌體設定</h3><p>舵機上鎖 1500 µs、開鎖 2400 µs（往左約 90°）。光敏門檻：亮 ≤ 2650、暗 ≥ 2850，可用序列指令 CAL 調整。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap"><footer>韌體：firmware/SaveMyBookCabinet/SaveMyBookCabinet.ino · 板子設定：ESP32S3 Dev Module · 函式庫：U8g2 · 更新日期 2026-12-09</footer></div>
+</section>
+
+<script>
+{
+const C={orange:'#f08a24',red:'#e5484d',brown:'#8b5a2b',blue:'#3b82f6',purple:'#a855f7',white:'#f5f5f5',green:'#22c55e',yellow:'#eab308',grey:'#9ca3af'};
+
+const rows=[
+  ['OLED 螢幕','GND','ESP32 GND','orange','直接接 ESP32 的 GND，之前黑屏就是沒共地'],
+  ['','VDD','ESP32 3V3','white',''],
+  ['','SDA','ESP32 GPIO8','blue','板子印「8」，在 18 和 3 中間'],
+  ['','SCL','ESP32 GPIO9','purple','板子印「9」，在 46 和 10 中間'],
+  ['SG90 舵機','橘線 訊號','ESP32 GPIO4','orange',''],
+  ['','紅線 電源','降壓板 OUT+','red','約 4.8 V，不能接 3V3'],
+  ['','棕線 地','降壓板 OUT− ＋ ESP32 GND','brown','三點要相通（共地）'],
+  ['光敏模組','S 訊號','ESP32 GPIO6','green','被遮住時讀值升高，當作門磁'],
+  ['','VCC／GND','ESP32 3V3／GND','grey','!照模組印字接，尚未核對'],
+  ['蜂鳴器','訊號','ESP32 GPIO7','yellow',''],
+  ['','VCC／GND','ESP32 3V3／GND','grey','!照模組印字接，尚未核對'],
+  ['ESP32-S3','USB','電腦','grey','供電，也是跟網頁連線用的'],
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('rows').innerHTML=rows.map(([p,pin,to,col,note])=>{
+  const n=note.startsWith('!')?`<span class="tag">${esc(note.slice(1))}</span>`:esc(note);
+  return `<tr><td class="part">${esc(p)}</td><td><span class="sw" style="background:${C[col]}"></span>${esc(pin)}</td><td class="pin">${esc(to)}</td><td>${n}</td></tr>`;
+}).join('');
+
+// 接線圖（固定 viewBox，手機可橫向捲動）
+const S='#f3f7f4',CU='#d6a74a';
+const box=(x,y,w,h,title,sub)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="rgba(0,0,0,.28)" stroke="${S}" stroke-opacity=".55"/>
+  <text x="${x+w/2}" y="${y+24}" text-anchor="middle" fill="${S}" font-size="15" font-weight="700">${title}</text>
+  ${sub?`<text x="${x+w/2}" y="${y+h-12}" text-anchor="middle" fill="${S}" fill-opacity=".7" font-size="12">${sub}</text>`:''}`;
+const pad=(x,y,label,side)=>`<circle cx="${x}" cy="${y}" r="5" fill="${CU}"/>
+  <text x="${side==='l'?x+10:x-10}" y="${y+4}" text-anchor="${side==='l'?'start':'end'}" fill="${S}" font-size="13">${label}</text>`;
+const wire=(pts,col)=>`<polyline class="wire" points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`;
+
+const svg=[
+  // 線（先畫，墊在元件下）
+  wire([[170,110],[300,110]],C.white),
+  wire([[170,140],[300,140]],C.orange),
+  wire([[170,170],[300,170]],C.blue),
+  wire([[170,200],[300,200]],C.purple),
+  wire([[170,330],[300,330]],'#4b5563'),
+  wire([[460,80],[590,80]],C.yellow),
+  wire([[460,200],[590,200]],C.green),
+  wire([[460,330],[590,330]],C.orange),
+  wire([[590,360],[580,360],[580,432],[200,432],[200,360],[170,360]],C.red),
+  wire([[590,390],[570,390],[570,418],[230,418],[230,330]],C.brown),
+  `<circle cx="230" cy="330" r="6" fill="${C.brown}" stroke="${S}" stroke-width="1.5"/>`,
+  // ESP32 板子
+  `<rect x="300" y="30" width="160" height="370" rx="12" fill="#101820" stroke="${CU}" stroke-width="2"/>
+   <rect x="345" y="16" width="70" height="26" rx="5" fill="#9aa5ab"/><text x="380" y="34" text-anchor="middle" font-size="12" fill="#101820" font-weight="700">USB→電腦</text>
+   <text x="380" y="268" text-anchor="middle" fill="${S}" font-size="17" font-weight="800">ESP32-S3</text>
+   <text x="380" y="289" text-anchor="middle" fill="${S}" fill-opacity=".6" font-size="12">YD Type-A V1.5</text>`,
+  pad(300,110,'3V3','l'),pad(300,140,'GND','l'),pad(300,170,'GPIO8','l'),pad(300,200,'GPIO9','l'),pad(300,330,'GND','l'),
+  pad(460,80,'GPIO7','r'),pad(460,200,'GPIO6','r'),pad(460,330,'GPIO4','r'),
+  // 左側元件
+  box(20,80,150,150,'OLED 螢幕','0.96" I²C · 0x3C'),
+  pad(170,110,'VDD','r'),pad(170,140,'GND','r'),pad(170,170,'SDA','r'),pad(170,200,'SCL','r'),
+  box(20,290,150,110,'降壓板','LM2596 · 約 4.8V'),
+  pad(170,330,'OUT−','r'),pad(170,360,'OUT+','r'),
+  // 右側元件
+  box(590,40,150,100,'蜂鳴器','電源：3V3／GND'),pad(590,80,'訊號','l'),
+  box(590,160,150,100,'光敏模組','當門磁 · 3V3／GND'),pad(590,200,'S','l'),
+  box(590,290,150,125,'SG90 舵機',''),pad(590,330,'橘 訊號','l'),pad(590,360,'紅 電源','l'),pad(590,390,'棕 地','l'),
+].join('');
+const m=document.getElementById('map');
+m.setAttribute('font-family','"Noto Sans TC",system-ui,sans-serif');
+m.innerHTML=svg;
+}
+</script>
+</body>
+</html>
